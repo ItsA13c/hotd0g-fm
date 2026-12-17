@@ -64,12 +64,21 @@ final class FileSystem: @unchecked Sendable {
         return 0
     }
 
+    /// Force the `/private/var` spelling. `NSString.standardizingPath` can canonicalize an
+    /// existing `/private/var/...` path to `/var/...` (and back), so apply the rewrite both
+    /// before and after standardization.
+    private static func privateVarPrefix(_ path: String) -> String {
+        if path == "/var" { return "/private/var" }
+        if path.hasPrefix("/var/") { return "/private" + path }
+        return path
+    }
+
     static func normalize(_ path: String) -> String {
         var p = path.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !p.isEmpty else { return p }
-        if p.hasPrefix("/var/") { p = "/private" + p }
-        if p == "/var" { p = "/private/var" }
+        p = privateVarPrefix(p)
         p = (p as NSString).standardizingPath
+        p = privateVarPrefix(p)
         if p.isEmpty { p = "/" }
         return p
     }
