@@ -13,6 +13,7 @@ struct FileViewerView: View {
 
     enum Mode: String, CaseIterable, Identifiable {
         case content = "Content"
+        case plist = "Plist"
         case hex = "Hex"
         case info = "Info"
         var id: String { rawValue }
@@ -34,14 +35,24 @@ struct FileViewerView: View {
     @State private var alertText: String?
     @State private var exportURL: URL?
     @State private var showShare = false
+    @State private var plistRoot: PlistValue?
+    @State private var plistFormat: PropertyListSerialization.PropertyListFormat?
+    @State private var showPlistEditor = false
 
     private let maxBytes = 4_000_000
     private let hexLimit = 65_536
 
+    private var availableModes: [Mode] {
+        Mode.allCases.filter { m in
+            if m == .plist { return plistRoot != nil }
+            return true
+        }
+    }
+
     var body: some View {
         VStack(spacing: 0) {
             Picker("Mode", selection: $mode) {
-                ForEach(Mode.allCases) { m in
+                ForEach(availableModes) { m in
                     Text(m.rawValue).tag(m)
                 }
             }
@@ -76,6 +87,13 @@ struct FileViewerView: View {
         .sheet(isPresented: $showShare) {
             if let url = exportURL {
                 ShareSheet(items: [url])
+            }
+        }
+        .fullScreenCover(isPresented: $showPlistEditor) {
+            if let root = plistRoot, let format = plistFormat {
+                PlistEditorView(filePath: entry.path, root: root, format: format) { saved in
+                    handlePlistSaved(saved)
+                }
             }
         }
         .alert("hotd0g FM", isPresented: Binding(
@@ -130,9 +148,9 @@ struct FileViewerView: View {
                         Image(systemName: "doc")
                             .font(.largeTitle)
                             .foregroundStyle(.secondary)
-                        Text("Binary file")
+                        Text(plistRoot != nil ? "Binary property list" : "Binary file")
                             .font(.headline)
-                        Text("\(ByteCountFormatter.string(fromByteCount: Int64(fullSize), countStyle: .file)) — switch to Hex or Info.")
+                        Text("\(ByteCountFormatter.string(fromByteCount: Int64(fullSize), countStyle: .file)) — " + (plistRoot != nil ? "switch to Plist, Hex or Info." : "switch to Hex or Info."))
                             .font(.footnote)
                             .foregroundStyle(.secondary)
                             .multilineTextAlignment(.center)
@@ -140,6 +158,8 @@ struct FileViewerView: View {
                     .padding()
                 }
             }
+        case .plist:
+            plistSummary
         case .hex:
             ScrollView([.horizontal, .vertical]) {
                 Text(hexText)
@@ -152,7 +172,7 @@ struct FileViewerView: View {
                 Section("File") {
                     kv("Path", entry.path)
                     kv("Size", ByteCountFormatter.string(fromByteCount: Int64(fullSize), countStyle: .file))
-                    kv("Type", isText ? "UTF-8 text" : (isImage ? "Image" : "Binary"))
+                    kv("Type", plistRoot != nil ? PlistCodec.formatName(plistFormat ?? .binary) : (isText ? "UTF-8 text" : (isImage ? "Image" : "Binary")))
                     kv("Loaded", ByteCountFormatter.string(fromByteCount: Int64(data.count), countStyle: .file))
                     kv("Truncated", truncated ? "Yes" : "No")
                 }
@@ -167,6 +187,37 @@ struct FileViewerView: View {
                     }
                 }
             }
+        }
+    }
+
+    private var plistSummary: some View {
+        ScrollView {
+            VStack(spacing: 14) {
+                Image(systemName: "list.bullet.rectangle")
+                    .font(.system(size: 44))
+                    .foregroundStyle(.secondary)
+                Text("Property List")
+                    .font(.headline)
+                if let root = plistRoot, let format = plistFormat {
+                    Text(PlistCodec.formatName(format))
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                    Text(PlistCodec.summary(root))
+                        .font(.subheadline)
+                    Button {
+                        openPlistEditor()
+                    } label: {
+                        Label("Open Plist Editor", systemImage: "square.and.pencil")
+                    }
+                    .buttonStyle(.borderedProminent)
+                }
+                Text("View and edit keys, booleans, strings and numbers. Changes are saved back in the original plist format.")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 24)
+            }
+            .padding(.top, 40)
         }
     }
 
@@ -196,13 +247,20 @@ struct FileViewerView: View {
                 } label: {
                     Label("Copy Path", systemImage: "doc.on.doc")
                 }
+                if plistRoot != nil {
+                    Button {
+                        openPlistEditor()
+                    } label: {
+                        Label("Edit Plist…", systemImage: "square.and.pencil")
+                    }
+                }
                 Button {
                     Task { await exportForShare() }
                 } label: {
                     Label("Share / Export…", systemImage: "square.and.arrow.up")
                 }
                 Button {
-                    Task { await load() }
+                    Task { await reload() }
                 } label: {
                     Label("Reload", systemImage: "arrow.clockwise")
                 }
@@ -228,6 +286,14 @@ struct FileViewerView: View {
         fullSize = result.size
         truncated = result.truncated
 
+        if let parsed = PlistCodec.parse(data) {
+            plistRoot = parsed.root
+            plistFormat = parsed.format
+        } else {
+            plistRoot = nil
+            plistFormat = nil
+        }
+
         if let str = String(data: data, encoding: .utf8), !data.contains(0) {
             isText = true
             isImage = false
@@ -241,8 +307,46 @@ struct FileViewerView: View {
             isImage = false
         }
         hexText = makeHex(data)
+        if plistRoot != nil && !isText && mode == .content {
+            mode = .plist
+        }
         dirty = false
         isLoading = false
+    }
+
+    private func reload() async {
+        mode = .content
+        await load()
+    }
+
+    private func openPlistEditor() {
+        if let parsed = PlistCodec.parse(data) {
+            plistRoot = parsed.root
+            plistFormat = parsed.format
+            showPlistEditor = true
+        } else {
+            alertText = "Could not parse this file as a property list."
+        }
+    }
+
+    private func handlePlistSaved(_ payload: Data) {
+        data = payload
+        fullSize = UInt64(payload.count)
+        truncated = false
+        hexText = makeHex(payload)
+        if let str = String(data: payload, encoding: .utf8), !payload.contains(0) {
+            isText = true
+            isImage = false
+            text = str
+        } else {
+            isText = false
+            isImage = false
+        }
+        if let parsed = PlistCodec.parse(payload) {
+            plistRoot = parsed.root
+            plistFormat = parsed.format
+        }
+        dirty = false
     }
 
     private func makeHex(_ raw: Data) -> String {
