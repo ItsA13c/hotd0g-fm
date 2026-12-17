@@ -43,7 +43,7 @@ struct RootView: View {
             LocationItem(title: "Media", subtitle: "/private/var/mobile/Media", icon: "photo.on.rectangle", path: "/private/var/mobile/Media"),
             LocationItem(title: "App Data Containers", subtitle: "/private/var/mobile/Containers/Data/Application", icon: "shippingbox", path: "/private/var/mobile/Containers/Data/Application"),
             LocationItem(title: "App Groups", subtitle: "/private/var/mobile/Containers/Shared/AppGroup", icon: "square.grid.2x2", path: "/private/var/mobile/Containers/Shared/AppGroup"),
-            LocationItem(title: "Installed Apps", subtitle: "/private/var/containers/Bundle/Application", icon: "app.badge", path: "/private/var/containers/Bundle/Application"),
+            LocationItem(title: "App Extensions", subtitle: "/private/var/mobile/Containers/Data/PluginKitPlugin", icon: "puzzlepiece.extension", path: "/private/var/mobile/Containers/Data/PluginKitPlugin"),
             LocationItem(title: "User Library", subtitle: "/private/var/mobile/Library", icon: "building.columns", path: "/private/var/mobile/Library"),
             LocationItem(title: "Mobile Home", subtitle: "/private/var/mobile", icon: "house", path: "/private/var/mobile")
         ].filter { !$0.path.isEmpty }

@@ -86,29 +86,37 @@ final class IconCache: @unchecked Sendable {
     private let queue = DispatchQueue(label: "hotd0g.fm.icon-cache", qos: .utility)
 
     private init() {
-        cache.countLimit = 300
+        cache.countLimit = 400
     }
 
-    func cached(_ path: String) -> UIImage? {
-        cache.object(forKey: path as NSString)
+    func cached(_ bundleID: String) -> UIImage? {
+        cache.object(forKey: bundleID as NSString)
     }
 
-    func image(for path: String) async -> UIImage? {
-        if let hit = cached(path) { return hit }
+    func image(for bundleID: String, scale: Double) async -> UIImage? {
+        if let hit = cached(bundleID) { return hit }
         return await withCheckedContinuation { (continuation: CheckedContinuation<UIImage?, Never>) in
             queue.async {
-                let img = UIImage(contentsOfFile: path)
-                if let img {
-                    self.cache.setObject(img, forKey: path as NSString)
+                if let hit = self.cached(bundleID) {
+                    continuation.resume(returning: hit)
+                    return
                 }
-                continuation.resume(returning: img)
+                var loaded: UIImage? = nil
+                if let data = hd_app_icon_png(bundleID, scale) {
+                    loaded = UIImage(data: data)
+                }
+                if let loaded {
+                    self.cache.setObject(loaded, forKey: bundleID as NSString)
+                }
+                continuation.resume(returning: loaded)
             }
         }
     }
 }
 
 struct AppIconView: View {
-    let path: String
+    let bundleID: String
+    let label: String
     @State private var image: UIImage?
 
     var body: some View {
@@ -119,21 +127,56 @@ struct AppIconView: View {
                     .interpolation(.high)
                     .scaledToFill()
             } else {
-                Image(systemName: "app")
-                    .resizable()
-                    .scaledToFit()
-                    .padding(4)
-                    .foregroundStyle(.secondary)
+                InitialsTile(label: label)
             }
         }
         .frame(width: 30, height: 30)
         .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
-        .task(id: path) {
-            if let hit = IconCache.shared.cached(path) {
+        .task(id: bundleID) {
+            if let hit = IconCache.shared.cached(bundleID) {
                 image = hit
                 return
             }
-            image = await IconCache.shared.image(for: path)
+            let scale = Double(UIScreen.main.scale)
+            image = await IconCache.shared.image(for: bundleID, scale: scale)
+        }
+    }
+}
+
+struct InitialsTile: View {
+    let label: String
+
+    private var initials: String {
+        let words = label.split(whereSeparator: { $0 == " " || $0 == "-" || $0 == "_" }).prefix(2)
+        if words.isEmpty { return "?" }
+        let letters = words.compactMap { $0.first }.map { String($0).uppercased() }.joined()
+        return letters.isEmpty ? "?" : letters
+    }
+
+    private var paletteIndex: Int {
+        var hash: UInt64 = 5381
+        for b in label.utf8 { hash = ((hash << 5) &+ hash) &+ UInt64(b) }
+        return Int(hash % UInt64(Self.palettes.count))
+    }
+
+    private static let palettes: [[Color]] = [
+        [Color(red: 0.18, green: 0.46, blue: 0.96), Color(red: 0.10, green: 0.29, blue: 0.72)],
+        [Color(red: 0.93, green: 0.38, blue: 0.30), Color(red: 0.68, green: 0.19, blue: 0.22)],
+        [Color(red: 0.20, green: 0.68, blue: 0.45), Color(red: 0.10, green: 0.44, blue: 0.32)],
+        [Color(red: 0.61, green: 0.34, blue: 0.87), Color(red: 0.40, green: 0.18, blue: 0.65)],
+        [Color(red: 0.95, green: 0.62, blue: 0.18), Color(red: 0.74, green: 0.38, blue: 0.06)],
+        [Color(red: 0.18, green: 0.66, blue: 0.74), Color(red: 0.08, green: 0.42, blue: 0.52)]
+    ]
+
+    var body: some View {
+        ZStack {
+            LinearGradient(colors: Self.palettes[paletteIndex], startPoint: .topLeading, endPoint: .bottomTrailing)
+            Text(initials)
+                .font(.system(size: 12, weight: .semibold, design: .rounded))
+                .foregroundStyle(.white)
+                .minimumScaleFactor(0.6)
+                .lineLimit(1)
+                .padding(2)
         }
     }
 }
@@ -150,8 +193,8 @@ struct EntryRow: View {
                 Image(systemName: selected ? "checkmark.circle.fill" : "circle")
                     .foregroundStyle(selected ? Color.accentColor : Color.secondary)
             }
-            if let iconPath = entry.appIconPath, !iconPath.isEmpty {
-                AppIconView(path: iconPath)
+            if let bid = entry.appIdentifier, !bid.isEmpty {
+                AppIconView(bundleID: bid, label: entry.displayTitle)
             } else {
                 Image(systemName: entry.iconName)
                     .frame(width: 24)
