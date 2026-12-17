@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Scheme
-   LastUpgradeVersion="2600"
+   LastUpgradeVersion="1640"
    version="1.7">
    <BuildAction
       parallelizeBuildables="YES"
@@ -14,7 +14,7 @@
             buildForAnalyzing="YES">
             <BuildableReference
                BuildableIdentifier="primary"
-               BlueprintIdentifier="3657C2D8303730E800908AE2"
+               BlueprintIdentifier="1A000000000000000000000A"
                BuildableName="hotd0gFM.app"
                BlueprintName="hotd0gFM"
                ReferencedContainer="container:hotd0gFM.xcodeproj">
@@ -44,7 +44,7 @@
          runnableDebuggingMode="0">
          <BuildableReference
             BuildableIdentifier="primary"
-            BlueprintIdentifier="3657C2D8303730E800908AE2"
+            BlueprintIdentifier="1A000000000000000000000A"
             BuildableName="hotd0gFM.app"
             BlueprintName="hotd0gFM"
             ReferencedContainer="container:hotd0gFM.xcodeproj">
@@ -61,7 +61,7 @@
          runnableDebuggingMode="0">
          <BuildableReference
             BuildableIdentifier="primary"
-            BlueprintIdentifier="3657C2D8303730E800908AE2"
+            BlueprintIdentifier="1A000000000000000000000A"
             BuildableName="hotd0gFM.app"
             BlueprintName="hotd0gFM"
             ReferencedContainer="container:hotd0gFM.xcodeproj">

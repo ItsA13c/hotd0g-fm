@@ -3,133 +3,181 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 110;
+	objectVersion = 56;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		1A0000000000000000000201 /* Hotd0gFMApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A0000000000000000000101 /* Hotd0gFMApp.swift */; };
+		1A0000000000000000000202 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A0000000000000000000102 /* ContentView.swift */; };
+		1A0000000000000000000203 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A0000000000000000000103 /* Models.swift */; };
+		1A0000000000000000000204 /* FileSystem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A0000000000000000000104 /* FileSystem.swift */; };
+		1A0000000000000000000205 /* BrowserView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A0000000000000000000105 /* BrowserView.swift */; };
+		1A0000000000000000000206 /* DirectoryPickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A0000000000000000000106 /* DirectoryPickerView.swift */; };
+		1A0000000000000000000207 /* FileViewerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A0000000000000000000107 /* FileViewerView.swift */; };
+		1A0000000000000000000208 /* SupportViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A0000000000000000000108 /* SupportViews.swift */; };
+		1A000000000000000000020C /* Hotd0gShim.m in Sources */ = {isa = PBXBuildFile; fileRef = 1A000000000000000000010C /* Hotd0gShim.m */; };
+		1A000000000000000000020E /* Hotd0gFMShim.m in Sources */ = {isa = PBXBuildFile; fileRef = 1A000000000000000000010E /* Hotd0gFMShim.m */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXFileReference section */
-		3657C2D9303730E800908AE2 /* hotd0gFM.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = hotd0gFM.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		1A0000000000000000000006 /* hotd0gFM.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = hotd0gFM.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		1A0000000000000000000101 /* Hotd0gFMApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Hotd0gFMApp.swift; sourceTree = "<group>"; };
+		1A0000000000000000000102 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		1A0000000000000000000103 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
+		1A0000000000000000000104 /* FileSystem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileSystem.swift; sourceTree = "<group>"; };
+		1A0000000000000000000105 /* BrowserView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrowserView.swift; sourceTree = "<group>"; };
+		1A0000000000000000000106 /* DirectoryPickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DirectoryPickerView.swift; sourceTree = "<group>"; };
+		1A0000000000000000000107 /* FileViewerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileViewerView.swift; sourceTree = "<group>"; };
+		1A0000000000000000000108 /* SupportViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SupportViews.swift; sourceTree = "<group>"; };
+		1A0000000000000000000109 /* Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "Bridging-Header.h"; sourceTree = "<group>"; };
+		1A000000000000000000010A /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		1A000000000000000000010B /* Hotd0gShim.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = Hotd0gShim.h; sourceTree = "<group>"; };
+		1A000000000000000000010C /* Hotd0gShim.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = Hotd0gShim.m; sourceTree = "<group>"; };
+		1A000000000000000000010D /* Hotd0gFMShim.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = Hotd0gFMShim.h; sourceTree = "<group>"; };
+		1A000000000000000000010E /* Hotd0gFMShim.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = Hotd0gFMShim.m; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
-/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
-		3657C2E7303730E900908AE2 /* Exceptions for "hotd0gFM" folder in "hotd0gFM" target */ = {
-			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
-			membershipExceptions = (
-				Info.plist,
-			);
-			target = 3657C2D8303730E800908AE2 /* hotd0gFM */;
-		};
-/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
-
-/* Begin PBXFileSystemSynchronizedRootGroup section */
-		3657C2DB303730E800908AE2 /* hotd0gFM */ = {
-			isa = PBXFileSystemSynchronizedRootGroup;
-			exceptions = (
-				3657C2E7303730E900908AE2 /* Exceptions for "hotd0gFM" folder in "hotd0gFM" target */,
-			);
-			path = hotd0gFM;
-			sourceTree = "<group>";
-		};
-/* End PBXFileSystemSynchronizedRootGroup section */
-
 /* Begin PBXFrameworksBuildPhase section */
-		3657C2D6303730E800908AE2 /* Frameworks */ = {
+		1A0000000000000000000008 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
 			files = (
 			);
+			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
-		3657C2D0303730E800908AE2 = {
+		1A0000000000000000000002 = {
 			isa = PBXGroup;
 			children = (
-				3657C2DB303730E800908AE2 /* hotd0gFM */,
-				3657C2DA303730E800908AE2 /* Products */,
+				1A0000000000000000000004 /* hotd0gFM */,
+				1A0000000000000000000003 /* Products */,
 			);
 			sourceTree = "<group>";
 		};
-		3657C2DA303730E800908AE2 /* Products */ = {
+		1A0000000000000000000003 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				3657C2D9303730E800908AE2 /* hotd0gFM.app */,
+				1A0000000000000000000006 /* hotd0gFM.app */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		1A0000000000000000000004 /* hotd0gFM */ = {
+			isa = PBXGroup;
+			children = (
+				1A0000000000000000000101 /* Hotd0gFMApp.swift */,
+				1A0000000000000000000102 /* ContentView.swift */,
+				1A0000000000000000000103 /* Models.swift */,
+				1A0000000000000000000104 /* FileSystem.swift */,
+				1A0000000000000000000105 /* BrowserView.swift */,
+				1A0000000000000000000106 /* DirectoryPickerView.swift */,
+				1A0000000000000000000107 /* FileViewerView.swift */,
+				1A0000000000000000000108 /* SupportViews.swift */,
+				1A0000000000000000000109 /* Bridging-Header.h */,
+				1A000000000000000000010A /* Info.plist */,
+				1A0000000000000000000005 /* Exploit */,
+			);
+			path = hotd0gFM;
+			sourceTree = "<group>";
+		};
+		1A0000000000000000000005 /* Exploit */ = {
+			isa = PBXGroup;
+			children = (
+				1A000000000000000000010B /* Hotd0gShim.h */,
+				1A000000000000000000010C /* Hotd0gShim.m */,
+				1A000000000000000000010D /* Hotd0gFMShim.h */,
+				1A000000000000000000010E /* Hotd0gFMShim.m */,
+			);
+			path = Exploit;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		3657C2D8303730E800908AE2 /* hotd0gFM */ = {
+		1A000000000000000000000A /* hotd0gFM */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 3657C2E4303730E900908AE2 /* Build configuration list for PBXNativeTarget "hotd0gFM" */;
+			buildConfigurationList = 1A000000000000000000000C /* Build configuration list for PBXNativeTarget "hotd0gFM" */;
 			buildPhases = (
-				3657C2D5303730E800908AE2 /* Sources */,
-				3657C2D6303730E800908AE2 /* Frameworks */,
-				3657C2D7303730E800908AE2 /* Resources */,
+				1A0000000000000000000007 /* Sources */,
+				1A0000000000000000000008 /* Frameworks */,
+				1A0000000000000000000009 /* Resources */,
 			);
 			buildRules = (
 			);
-			fileSystemSynchronizedGroups = (
-				3657C2DB303730E800908AE2 /* hotd0gFM */,
+			dependencies = (
 			);
 			name = hotd0gFM;
 			productName = hotd0gFM;
-			productReference = 3657C2D9303730E800908AE2 /* hotd0gFM.app */;
+			productReference = 1A0000000000000000000006 /* hotd0gFM.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
-		3657C2D1303730E800908AE2 /* Project object */ = {
+		1A0000000000000000000001 /* Project object */ = {
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
-				LastSwiftUpdateCheck = 2700;
-				LastUpgradeCheck = 2700;
+				LastSwiftUpdateCheck = 1640;
+				LastUpgradeCheck = 1640;
 				TargetAttributes = {
-					3657C2D8303730E800908AE2 = {
-						CreatedOnToolsVersion = 27.0;
-						LastSwiftMigration = 2700;
+					1A000000000000000000000A = {
+						CreatedOnToolsVersion = 16.4;
 					};
 				};
 			};
-			buildConfigurationList = 3657C2D4303730E800908AE2 /* Build configuration list for PBXProject "hotd0gFM" */;
+			buildConfigurationList = 1A000000000000000000000B /* Build configuration list for PBXProject "hotd0gFM" */;
+			compatibilityVersion = "Xcode 14.0";
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
 				en,
 				Base,
 			);
-			mainGroup = 3657C2D0303730E800908AE2;
-			minimizedProjectReferenceProxies = 1;
-			preferredProjectObjectVersion = 77;
-			productRefGroup = 3657C2DA303730E800908AE2 /* Products */;
+			mainGroup = 1A0000000000000000000002;
+			productRefGroup = 1A0000000000000000000003 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				3657C2D8303730E800908AE2 /* hotd0gFM */,
+				1A000000000000000000000A /* hotd0gFM */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
-		3657C2D7303730E800908AE2 /* Resources */ = {
+		1A0000000000000000000009 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
 			files = (
 			);
+			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
-		3657C2D5303730E800908AE2 /* Sources */ = {
+		1A0000000000000000000007 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
 			files = (
+				1A0000000000000000000201 /* Hotd0gFMApp.swift in Sources */,
+				1A0000000000000000000202 /* ContentView.swift in Sources */,
+				1A0000000000000000000203 /* Models.swift in Sources */,
+				1A0000000000000000000204 /* FileSystem.swift in Sources */,
+				1A0000000000000000000205 /* BrowserView.swift in Sources */,
+				1A0000000000000000000206 /* DirectoryPickerView.swift in Sources */,
+				1A0000000000000000000207 /* FileViewerView.swift in Sources */,
+				1A0000000000000000000208 /* SupportViews.swift in Sources */,
+				1A000000000000000000020C /* Hotd0gShim.m in Sources */,
+				1A000000000000000000020E /* Hotd0gFMShim.m in Sources */,
 			);
+			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin XCBuildConfiguration section */
-		3657C2E2303730E900908AE2 /* Debug configuration for PBXProject "hotd0gFM" */ = {
+		1A000000000000000000000D /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
@@ -191,7 +239,7 @@
 			};
 			name = Debug;
 		};
-		3657C2E3303730E900908AE2 /* Release configuration for PBXProject "hotd0gFM" */ = {
+		1A000000000000000000000E /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
@@ -246,7 +294,7 @@
 			};
 			name = Release;
 		};
-		3657C2E5303730E900908AE2 /* Debug configuration for PBXNativeTarget "hotd0gFM" */ = {
+		1A000000000000000000000F /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CLANG_ENABLE_MODULES = YES;
@@ -275,7 +323,7 @@
 			};
 			name = Debug;
 		};
-		3657C2E6303730E900908AE2 /* Release configuration for PBXNativeTarget "hotd0gFM" */ = {
+		1A0000000000000000000010 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CLANG_ENABLE_MODULES = YES;
@@ -306,24 +354,25 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		3657C2D4303730E800908AE2 /* Build configuration list for PBXProject "hotd0gFM" */ = {
+		1A000000000000000000000B /* Build configuration list for PBXProject "hotd0gFM" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				3657C2E2303730E900908AE2 /* Debug configuration for PBXProject "hotd0gFM" */,
-				3657C2E3303730E900908AE2 /* Release configuration for PBXProject "hotd0gFM" */,
+				1A000000000000000000000D /* Debug */,
+				1A000000000000000000000E /* Release */,
 			);
+			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		3657C2E4303730E900908AE2 /* Build configuration list for PBXNativeTarget "hotd0gFM" */ = {
+		1A000000000000000000000C /* Build configuration list for PBXNativeTarget "hotd0gFM" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				3657C2E5303730E900908AE2 /* Debug configuration for PBXNativeTarget "hotd0gFM" */,
-				3657C2E6303730E900908AE2 /* Release configuration for PBXNativeTarget "hotd0gFM" */,
+				1A000000000000000000000F /* Debug */,
+				1A0000000000000000000010 /* Release */,
 			);
+			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
 	};
-	rootObject = 3657C2D1303730E800908AE2 /* Project object */;
-	validationLevel = 1;
+	rootObject = 1A0000000000000000000001 /* Project object */;
 }
