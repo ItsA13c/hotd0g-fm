@@ -223,16 +223,16 @@ final class PlistEditorModel: ObservableObject {
         }
     }
 
-    func addEntry(at parentPath: PlistPath, key: String, value: PlistValue) {
+    func addEntry(at parentPath: PlistPath, key: String, value newValue: PlistValue) {
         guard let parent = value(at: parentPath) else { return }
         switch parent {
         case .dict(var pairs):
             guard !key.isEmpty, !pairs.contains(where: { $0.0 == key }) else { return }
-            pairs.append((key, value))
+            pairs.append((key, newValue))
             pairs.sort { $0.0.localizedStandardCompare($1.0) == .orderedAscending }
             set(.dict(pairs), at: parentPath)
         case .array(var items):
-            items.append(value)
+            items.append(newValue)
             set(.array(items), at: parentPath)
         default:
             break
