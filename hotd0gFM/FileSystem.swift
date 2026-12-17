@@ -83,6 +83,30 @@ final class FileSystem: @unchecked Sendable {
         return p
     }
 
+    static func looksLikeUUID(_ value: String) -> Bool {
+        guard value.count == 36 else { return false }
+        let chars = Array(value)
+        for (i, c) in chars.enumerated() {
+            if i == 8 || i == 13 || i == 18 || i == 23 {
+                if c != "-" { return false }
+            } else if !c.isHexDigit {
+                return false
+            }
+        }
+        return true
+    }
+
+    static let containerParentRoots: Set<String> = [
+        "/private/var/mobile/Containers/Data/Application",
+        "/private/var/containers/Data/Application",
+        "/private/var/mobile/Containers/Data/PluginKitPlugin",
+        "/private/var/containers/Data/PluginKitPlugin",
+        "/private/var/mobile/Containers/Shared/AppGroup",
+        "/private/var/containers/Shared/AppGroup",
+        "/private/var/containers/Bundle/Application",
+        "/private/var/mobile/Containers/Bundle/Application"
+    ]
+
     static func parent(of path: String) -> String {
         let p = normalize(path)
         if p == "/" { return "/" }
@@ -220,7 +244,7 @@ final class FileSystem: @unchecked Sendable {
                 return DirectoryResult(path: p, grant: grant, entries: [], error: msg)
             }
             let rawEntries = raw["entries"] as? [Any] ?? []
-            let entries: [FileEntry] = rawEntries.compactMap { item in
+            var entries: [FileEntry] = rawEntries.compactMap { item in
                 let d = Self.dict(item)
                 let name = Self.string(d["name"])
                 let path = Self.string(d["path"])
@@ -241,6 +265,34 @@ final class FileSystem: @unchecked Sendable {
                     readable: Self.bool(d["readable"]),
                     writable: Self.bool(d["writable"])
                 )
+            }
+            let candidates = entries.filter { entry in
+                Self.looksLikeUUID(entry.name) &&
+                Self.containerParentRoots.contains(Self.parent(of: entry.path))
+            }.map { $0.path }
+            if !candidates.isEmpty {
+                let rawLabels = Self.dict(hd_app_labels(candidates))
+                if !rawLabels.isEmpty {
+                    var labels: [String: (label: String, identifier: String, icon: String)] = [:]
+                    for path in candidates {
+                        let d = Self.dict(rawLabels[path])
+                        let label = Self.string(d["label"])
+                        if label.isEmpty { continue }
+                        labels[path] = (label,
+                                        Self.string(d["identifier"]),
+                                        Self.string(d["icon"]))
+                    }
+                    if !labels.isEmpty {
+                        entries = entries.map { entry in
+                            guard let info = labels[entry.path] else { return entry }
+                            var copy = entry
+                            copy.appLabel = info.label
+                            copy.appIdentifier = info.identifier
+                            copy.appIconPath = info.icon.isEmpty ? nil : info.icon
+                            return copy
+                        }
+                    }
+                }
             }
             return DirectoryResult(path: p, grant: grant, entries: entries, error: nil)
         }

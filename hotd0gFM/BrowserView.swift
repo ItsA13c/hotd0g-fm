@@ -29,7 +29,7 @@ final class BrowserViewModel: ObservableObject {
             list = list.filter { !$0.name.hasPrefix(".") }
         }
         if !searchText.isEmpty {
-            list = list.filter { $0.name.localizedCaseInsensitiveContains(searchText) }
+            list = list.filter { $0.sortName.localizedCaseInsensitiveContains(searchText) }
         }
         list.sort { a, b in
             if a.isNavigableDirectory != b.isNavigableDirectory {
@@ -38,7 +38,7 @@ final class BrowserViewModel: ObservableObject {
             var cmp: ComparisonResult
             switch sort {
             case .name:
-                cmp = a.name.localizedStandardCompare(b.name)
+                cmp = a.sortName.localizedStandardCompare(b.sortName)
             case .size:
                 if a.size == b.size { cmp = .orderedSame }
                 else { cmp = a.size < b.size ? .orderedAscending : .orderedDescending }
@@ -47,7 +47,7 @@ final class BrowserViewModel: ObservableObject {
                 else { cmp = a.mtime < b.mtime ? .orderedAscending : .orderedDescending }
             }
             if cmp == .orderedSame {
-                cmp = a.name.localizedStandardCompare(b.name)
+                cmp = a.sortName.localizedStandardCompare(b.sortName)
             }
             return ascending ? cmp == .orderedAscending : cmp == .orderedDescending
         }

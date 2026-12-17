@@ -32,7 +32,20 @@ struct FileEntry: Identifiable, Hashable {
     let readable: Bool
     let writable: Bool
 
+    // Optional app-container identity resolved for UUID entries under known
+    // container roots (e.g. .../Containers/Data/Application/<UUID>).
+    var appLabel: String? = nil
+    var appIdentifier: String? = nil
+    var appIconPath: String? = nil
+
     var id: String { path }
+
+    var displayTitle: String {
+        if let appLabel, !appLabel.isEmpty { return appLabel }
+        return name
+    }
+
+    var sortName: String { displayTitle }
 
     var isNavigableDirectory: Bool { isDir || (isLink && linkIsDir) }
 

@@ -78,6 +78,66 @@ struct ShareSheet: UIViewControllerRepresentable {
     func updateUIViewController(_ controller: UIActivityViewController, context: Context) {}
 }
 
+// MARK: - app icon cache
+
+final class IconCache: @unchecked Sendable {
+    static let shared = IconCache()
+    private let cache = NSCache<NSString, UIImage>()
+    private let queue = DispatchQueue(label: "hotd0g.fm.icon-cache", qos: .utility)
+
+    private init() {
+        cache.countLimit = 300
+    }
+
+    func cached(_ path: String) -> UIImage? {
+        cache.object(forKey: path as NSString)
+    }
+
+    func image(for path: String) async -> UIImage? {
+        if let hit = cached(path) { return hit }
+        return await withCheckedContinuation { (continuation: CheckedContinuation<UIImage?, Never>) in
+            queue.async {
+                let img = UIImage(contentsOfFile: path)
+                if let img {
+                    self.cache.setObject(img, forKey: path as NSString)
+                }
+                continuation.resume(returning: img)
+            }
+        }
+    }
+}
+
+struct AppIconView: View {
+    let path: String
+    @State private var image: UIImage?
+
+    var body: some View {
+        Group {
+            if let image {
+                Image(uiImage: image)
+                    .resizable()
+                    .interpolation(.high)
+                    .scaledToFill()
+            } else {
+                Image(systemName: "app")
+                    .resizable()
+                    .scaledToFit()
+                    .padding(4)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .frame(width: 30, height: 30)
+        .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
+        .task(id: path) {
+            if let hit = IconCache.shared.cached(path) {
+                image = hit
+                return
+            }
+            image = await IconCache.shared.image(for: path)
+        }
+    }
+}
+
 // MARK: - list row
 
 struct EntryRow: View {
@@ -90,15 +150,23 @@ struct EntryRow: View {
                 Image(systemName: selected ? "checkmark.circle.fill" : "circle")
                     .foregroundStyle(selected ? Color.accentColor : Color.secondary)
             }
-            Image(systemName: entry.iconName)
-                .frame(width: 24)
-                .foregroundStyle(entry.isNavigableDirectory ? Color.accentColor : Color.secondary)
+            if let iconPath = entry.appIconPath, !iconPath.isEmpty {
+                AppIconView(path: iconPath)
+            } else {
+                Image(systemName: entry.iconName)
+                    .frame(width: 24)
+                    .foregroundStyle(entry.isNavigableDirectory ? Color.accentColor : Color.secondary)
+            }
             VStack(alignment: .leading, spacing: 2) {
-                Text(entry.name)
+                Text(entry.displayTitle)
                     .lineLimit(1)
                     .truncationMode(.middle)
                 HStack(spacing: 6) {
-                    Text(entry.kind)
+                    if let ident = entry.appIdentifier, !ident.isEmpty {
+                        Text(ident)
+                    } else {
+                        Text(entry.kind)
+                    }
                     if entry.isLink && !entry.linkTarget.isEmpty {
                         Text("→ \(entry.linkTarget)")
                             .lineLimit(1)
@@ -135,7 +203,13 @@ struct EntryInfoView: View {
     var body: some View {
         List {
             Section("General") {
-                infoRow("Name", entry.name)
+                infoRow("Name", entry.displayTitle)
+                if entry.appLabel != nil && entry.appLabel != entry.name {
+                    infoRow("Container ID", entry.name)
+                }
+                if let ident = entry.appIdentifier, !ident.isEmpty {
+                    infoRow("Bundle ID", ident)
+                }
                 infoRow("Path", entry.path)
                 infoRow("Kind", entry.kind)
                 if entry.isLink {
