@@ -5,6 +5,9 @@ on:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: macos-15
@@ -41,3 +44,31 @@ jobs:
             -derivedDataPath build-device \
             CODE_SIGNING_ALLOWED=NO \
             build | tee build-device.log
+
+      - name: Package unsigned IPA
+        run: |
+          set -euo pipefail
+          rm -rf dist
+          mkdir -p dist/Payload
+          cp -R build-device/Build/Products/Release-iphoneos/hotd0gFM.app dist/Payload/
+          cd dist
+          zip -qry hotd0gFM-unsigned.ipa Payload
+          ls -lh hotd0gFM-unsigned.ipa
+
+      - name: Upload workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: hotd0gFM-unsigned-ipa
+          path: dist/hotd0gFM-unsigned.ipa
+          if-no-files-found: error
+
+      - name: Publish to release "ci-latest"
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view ci-latest --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 \
+            || gh release create ci-latest --repo "$GITHUB_REPOSITORY" \
+                 --title "hotd0g FM (unsigned IPA)" \
+                 --notes "Unsigned build of main. Re-sign with your sideloading tool of choice (Sideloadly, AltStore, TrollStore)." \
+                 --prerelease
+          gh release upload ci-latest dist/hotd0gFM-unsigned.ipa --repo "$GITHUB_REPOSITORY" --clobber
